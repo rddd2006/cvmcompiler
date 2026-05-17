@@ -1,0 +1,30 @@
+# Build outputs
+/build/
+/cmake-build-*/
+
+# CMake/generated files
+CMakeCache.txt
+CMakeFiles/
+CTestTestfile.cmake
+Testing/
+Makefile
+cmake_install.cmake
+compile_commands.json
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local agent/tooling state
+.agents/
+.codex/
+
+# Bytecode/demo artifacts
+*.cvmb

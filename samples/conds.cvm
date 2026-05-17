@@ -1,0 +1,23 @@
+let x = 5;
+
+if (x < 10) {
+    print(1);
+} else {
+    print(0);
+}
+
+if (x == 5) {
+    print(100);
+}
+
+let big = 0;
+if (x < 3) {
+    let big = 0;
+} else {
+    let big = 1;
+}
+print(big);
+
+if (true == true) {
+    print(42);
+}

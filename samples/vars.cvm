@@ -1,0 +1,13 @@
+let x = 10;
+let y = 20;
+let z = x + y;
+print(z);
+
+let x = 99;
+print(x);
+
+let flag = true;
+print(flag);
+
+let neg = -42;
+print(neg);

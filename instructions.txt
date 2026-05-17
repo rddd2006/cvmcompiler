@@ -1,0 +1,304 @@
+CVM++ Build and Run Instructions
+================================
+
+1. What This File Is For
+------------------------
+
+This file is the practical operator guide.
+Use it when you want to build the project, compile source programs to bytecode,
+run source directly, run bytecode on the VM, or record a demo.
+
+For architecture details, read readme.txt.
+
+
+2. Prerequisites
+----------------
+
+You need:
+
+- CMake
+- A C++17 compiler such as g++
+- Standard build tools
+
+Example on Ubuntu/WSL:
+
+    sudo apt update
+    sudo apt install -y cmake g++ build-essential
+
+
+3. Build the Project
+--------------------
+
+From the project root:
+
+    cmake -B build -DCMAKE_BUILD_TYPE=Release
+    cmake --build build -j$(nproc)
+
+Main executable:
+
+    ./build/cvm
+
+
+4. CLI Commands
+---------------
+
+The executable supports these commands:
+
+    ./build/cvm compile <input.cvm> <output.cvmb> [--debug]
+    ./build/cvm run <input.cvm> [--debug]
+    ./build/cvm runbc <input.cvmb> [--debug]
+    ./build/cvm repl
+
+Meaning:
+
+- compile   compile source to a bytecode file
+- run       compile source in memory and execute it immediately
+- runbc     load a bytecode file and execute it on the VM
+- repl      interactive read-eval-print loop
+
+
+5. Run a Source File Directly
+-----------------------------
+
+Examples:
+
+    ./build/cvm run samples/arith.cvm
+    ./build/cvm run samples/while.cvm
+    ./build/cvm run samples/vars.cvm
+
+With debug output:
+
+    ./build/cvm run samples/arith.cvm --debug
+
+What `--debug` shows:
+
+- AST dump
+- bytecode disassembly
+- then normal VM output
+
+
+6. Compile Source to Bytecode
+-----------------------------
+
+Basic form:
+
+    ./build/cvm compile <input.cvm> <output.cvmb>
+
+Examples:
+
+    ./build/cvm compile samples/calculator.cvm build/calculator.cvmb
+    ./build/cvm compile samples/truth_machine.cvm build/truth_machine.cvmb
+
+With debug output:
+
+    ./build/cvm compile samples/calculator.cvm build/calculator.cvmb --debug
+
+Expected result:
+
+- the `.cvmb` file is written to disk
+- if `--debug` is used, the compiler prints the AST and bytecode listing
+
+
+7. Run Bytecode on the VM
+-------------------------
+
+Basic form:
+
+    ./build/cvm runbc <input.cvmb>
+
+Examples:
+
+    ./build/cvm runbc build/calculator.cvmb
+    ./build/cvm runbc build/truth_machine.cvmb
+
+With debug disassembly:
+
+    ./build/cvm runbc build/calculator.cvmb --debug
+
+Important point:
+
+- `runbc` does not parse source code.
+- It only loads an already compiled `.cvmb` file and executes it on the VM.
+
+
+8. Input-Based Programs
+-----------------------
+
+Programs that call `input()` need stdin data.
+
+Example:
+
+    printf '8\n2\n' | ./build/cvm run samples/calculator.cvm
+
+Bytecode version:
+
+    printf '8\n2\n' | ./build/cvm runbc build/calculator.cvmb
+
+
+9. Recommended Demo Commands
+----------------------------
+
+9.1 Calculator Demo
+
+Compile:
+
+    ./build/cvm compile samples/calculator.cvm build/calculator.cvmb --debug
+
+Run bytecode:
+
+    printf '8\n2\n' | ./build/cvm runbc build/calculator.cvmb --debug
+
+This demo shows:
+
+- compilation
+- bytecode disassembly
+- integer input
+- arithmetic
+- VM execution
+
+9.2 Truth Machine Demo
+
+Compile:
+
+    ./build/cvm compile samples/truth_machine.cvm build/truth_machine.cvmb --debug
+
+Run with input 0:
+
+    printf '0\n' | ./build/cvm runbc build/truth_machine.cvmb --debug
+
+Optional short run with input 1:
+
+    timeout 1s sh -c "printf '1\n' | ./build/cvm runbc build/truth_machine.cvmb"
+
+Why use timeout:
+
+- input `1` causes an intentional infinite loop that prints `1` repeatedly
+
+
+10. REPL Usage
+--------------
+
+Start:
+
+    ./build/cvm repl
+
+Example session:
+
+    cvm> let x = 10;
+    cvm> print(x + 5);
+    15
+    cvm> exit
+
+Notes:
+
+- variables persist across REPL entries
+- blocks can span multiple lines
+
+
+11. Run the Tests
+-----------------
+
+Build tests:
+
+    cmake -B build -DCMAKE_BUILD_TYPE=Debug
+    cmake --build build -j$(nproc)
+
+Run test suite:
+
+    cd build
+    ctest --output-on-failure
+
+Or run the binary directly:
+
+    ./build/tests/cvm_tests --gtest_filter="*" -v
+
+
+12. Common Problems
+-------------------
+
+Problem:
+
+- `Error: cannot open file ...`
+
+Cause:
+
+- wrong path
+
+Fix:
+
+- run from the project root or use correct relative/absolute paths
+
+Problem:
+
+- `OP_INPUT: failed to read from input stream`
+
+Cause:
+
+- program expected stdin but none was provided
+
+Fix:
+
+- pipe input with `printf`, or type it interactively if running directly
+
+Problem:
+
+- `Division by zero`
+
+Cause:
+
+- runtime division by zero in the program
+
+Problem:
+
+- invalid bytecode file error
+
+Cause:
+
+- truncated or non-CVMB file passed to `runbc`
+
+
+13. Minimal Demo Script
+-----------------------
+
+If you just want a clean portfolio/demo flow, use this exact sequence:
+
+    cmake -B build -DCMAKE_BUILD_TYPE=Release
+    cmake --build build -j$(nproc)
+    ./build/cvm compile samples/calculator.cvm build/calculator.cvmb --debug
+    printf '8\n2\n' | ./build/cvm runbc build/calculator.cvmb --debug
+
+
+14. Files Worth Showing On Screen
+---------------------------------
+
+- samples/calculator.cvm
+- samples/truth_machine.cvm
+- src/main.cpp
+- src/compiler/compiler.cpp
+- src/vm/vm.cpp
+- include/cvm/common.hpp
+
+
+15. Quick Reference
+-------------------
+
+Build:
+
+    cmake -B build -DCMAKE_BUILD_TYPE=Release
+    cmake --build build -j$(nproc)
+
+Run source:
+
+    ./build/cvm run samples/arith.cvm --debug
+
+Compile to bytecode:
+
+    ./build/cvm compile samples/calculator.cvm build/calculator.cvmb --debug
+
+Run bytecode:
+
+    printf '8\n2\n' | ./build/cvm runbc build/calculator.cvmb --debug
+
+Start REPL:
+
+    ./build/cvm repl

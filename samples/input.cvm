@@ -1,0 +1,6 @@
+let x = input();
+print(x);
+
+let y = input();
+let sum = x + y;
+print(sum);

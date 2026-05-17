@@ -1,0 +1,14 @@
+let a = 1 + 2 * 3;
+print(a);
+
+let b = (1 + 2) * 3;
+print(b);
+
+let c = 10 / 2 - 1;
+print(c);
+
+let d = -5 + 3;
+print(d);
+
+let e = 2 * 3 + 4 * 5;
+print(e);

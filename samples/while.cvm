@@ -1,0 +1,13 @@
+let i = 0;
+while (i < 5) {
+    print(i);
+    let i = i + 1;
+}
+
+let sum = 0;
+let n = 1;
+while (n < 6) {
+    let sum = sum + n;
+    let n = n + 1;
+}
+print(sum);
